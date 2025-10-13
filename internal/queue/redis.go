@@ -12,12 +12,12 @@ import (
 
 type RedisQueue struct {
 	Client *redis.Client
-	ctx    context.Context
+	Ctx    context.Context
 }
 
 func NewRedisQueue(addr string) *RedisQueue {
 	rdb := redis.NewClient(&redis.Options{Addr: addr})
-	return &RedisQueue{Client: rdb, ctx: context.Background()}
+	return &RedisQueue{Client: rdb, Ctx: context.Background()}
 }
 
 func (rq *RedisQueue) Enqueue(queue string, job models.Job) error {
@@ -26,11 +26,11 @@ func (rq *RedisQueue) Enqueue(queue string, job models.Job) error {
 		return err
 	}
 
-	return rq.Client.LPush(rq.ctx, queue, b).Err()
+	return rq.Client.LPush(rq.Ctx, queue, b).Err()
 }
 
 func (rq *RedisQueue) BRPop(timeout time.Duration, queues ...string) (string, []byte, error) {
-	res, err := rq.Client.BRPop(rq.ctx, timeout, queues...).Result()
+	res, err := rq.Client.BRPop(rq.Ctx, timeout, queues...).Result()
 	if err != nil {
 		return "", nil, err
 	}
@@ -42,5 +42,5 @@ func (rq *RedisQueue) BRPop(timeout time.Duration, queues ...string) (string, []
 }
 
 func (rq *RedisQueue) LLen(queue string) (int64, error) {
-	return rq.Client.LLen(rq.ctx, queue).Result()
+	return rq.Client.LLen(rq.Ctx, queue).Result()
 }
